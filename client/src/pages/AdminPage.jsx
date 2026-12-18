@@ -12,6 +12,7 @@ import {
   safeApiMessage,
   statusFromError,
 } from '../utils/api.js';
+import { getLocalProofDataUrl } from '../utils/localBackend.js';
 
 const emptyBook = {
   id: null,
@@ -376,21 +377,23 @@ export default function AdminPage() {
         response = await fetch(`/api/admin/reservations/${encodeURIComponent(reservation.id)}/proof`, {
           headers: { Authorization: `Bearer ${token}` },
         });
-      } catch (fetchError) {
-        const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
-        logTechnicalError('/api/admin/reservations/:id/proof', fetchError);
-        throw new AppStatusError(offline ? 'offline' : 'server_error', offline
-          ? 'Check your internet connection, then try again.'
-          : 'The Websters service could not be reached. Please try again in a moment.', { retryable: true, cause: fetchError });
+      } catch {
+        response = null;
       }
-      if (!response.ok) {
-        let result = null;
-        try { result = await response.json(); } catch { /* Non-JSON error */ }
-        if (response.status >= 500) {
-          logTechnicalError('/api/admin/reservations/:id/proof', new Error('Proof download server error'), response.status);
-          throw new AppStatusError('server_error', 'The payment receipt could not be loaded. Please try again.', { retryable: true, statusCode: response.status });
+      if (!response || !response.ok || !(response.headers.get('content-type') || '').match(/^(image|application\/pdf)/i)) {
+        const localDataUrl = getLocalProofDataUrl(reservation.id);
+        if (localDataUrl) {
+          const link = document.createElement('a');
+          link.href = localDataUrl;
+          const ext = localDataUrl.startsWith('data:application/pdf') ? 'pdf' : localDataUrl.startsWith('data:image/png') ? 'png' : 'jpg';
+          link.download = `payment-proof-${reservation.reservation_code}.${ext}`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          return;
         }
-        throw new AppStatusError('warning', safeApiMessage(result?.error) || 'The payment receipt could not be loaded.', { statusCode: response.status });
+        if (!response) throw new AppStatusError('warning', 'The payment receipt could not be loaded.');
+        throw new AppStatusError('warning', 'The payment receipt could not be loaded.', { statusCode: response.status });
       }
       const file = await response.blob();
       const fileUrl = URL.createObjectURL(file);

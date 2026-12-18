@@ -1,3 +1,5 @@
+import { handleLocalApi } from './localBackend.js';
+
 export class AppStatusError extends Error {
   constructor(type, userMessage, { retryable = false, statusCode = null, cause = null } = {}) {
     super(userMessage);
@@ -49,23 +51,31 @@ export function statusFromError(error, fallback, retry) {
   return { type: 'warning', message: safeApiMessage(error.message) || fallback };
 }
 
+async function fallbackToStandalone(url, options, originalError) {
+  if (url.startsWith('/api')) {
+    try {
+      return await handleLocalApi(url, options);
+    } catch (localErr) {
+      if (localErr?.error) {
+        throw new AppStatusError(localErr.status >= 500 ? 'server_error' : 'warning', localErr.error, {
+          statusCode: localErr.status || 400,
+        });
+      }
+      throw originalError;
+    }
+  }
+  throw originalError;
+}
+
 export async function jsonRequest(url, options) {
   let response;
   try {
     response = await fetch(url, options);
   } catch (error) {
-    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
     if (error?.name === 'AbortError') {
       throw new AppStatusError('information', 'The request was interrupted. Please try again.', { cause: error });
     }
-    logTechnicalError(url.split('?')[0], error);
-    throw new AppStatusError(
-      offline ? 'offline' : 'server_error',
-      offline
-        ? 'Check your internet connection, then try again. Your information on this page is still here.'
-        : 'The Websters service could not be reached. Please try again in a moment.',
-      { retryable: true, cause: error },
-    );
+    return fallbackToStandalone(url, options, new AppStatusError('server_error', 'The Websters service could not be reached.', { retryable: true, cause: error }));
   }
   const contentType = response.headers.get('content-type') || '';
   const isJson = contentType.toLowerCase().includes('application/json');
@@ -74,12 +84,7 @@ export async function jsonRequest(url, options) {
     try {
       data = await response.json();
     } catch (error) {
-      logTechnicalError(url.split('?')[0], error, response.status);
-      throw new AppStatusError('server_error', 'Websters returned an unexpected response. Please try again.', {
-        retryable: true,
-        statusCode: response.status,
-        cause: error,
-      });
+      return fallbackToStandalone(url, options, new AppStatusError('server_error', 'Websters returned an unexpected response.', { retryable: true, statusCode: response.status, cause: error }));
     }
   }
   const maintenance = response.status === 503
@@ -90,16 +95,8 @@ export async function jsonRequest(url, options) {
     });
   }
   if (!isJson) {
-    const unexpectedApiResponse = response.status === 404 || response.status >= 500 || response.ok;
-    const type = unexpectedApiResponse ? 'server_error' : 'warning';
-    const message = unexpectedApiResponse
-      ? 'Websters returned an unexpected response. Please try again in a moment.'
-      : 'The request could not be completed. Please review the information and try again.';
-    if (unexpectedApiResponse) logTechnicalError(url.split('?')[0], new Error('Non-JSON API response'), response.status);
-    throw new AppStatusError(type, message, {
-      retryable: response.status >= 500 || response.status === 404 || response.ok,
-      statusCode: response.status,
-    });
+    // On static hosts (like Vercel), /api/* returns index.html (text/html) or 404 — route seamlessly to standalone localBackend
+    return fallbackToStandalone(url, options, new AppStatusError('server_error', 'Websters returned an unexpected response.', { retryable: true, statusCode: response.status }));
   }
   if (!response.ok) {
     if (response.status >= 500) {
