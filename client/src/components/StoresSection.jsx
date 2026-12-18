@@ -4,6 +4,23 @@ import { api, AppStatusError, statusFromError } from '../utils/api.js';
 import PreciousStatus from '../PreciousStatus.jsx';
 import Reveal from './Reveal.jsx';
 
+function getMapEmbedUrl(store) {
+  const hasCoordinates =
+    store.lat !== null &&
+    store.lng !== null &&
+    Number.isFinite(Number(store.lat)) &&
+    Number.isFinite(Number(store.lng));
+
+  const location = hasCoordinates
+    ? `${store.lat},${store.lng}`
+    : `${store.name}, ${store.address}, Eswatini`;
+
+  return `https://maps.google.com/maps?q=${encodeURIComponent(location)}&z=16&output=embed`;
+}
+
+
+
+
 export default function StoresSection() {
   const [stores, setStores] = useState([]);
   const [selectedTown, setSelectedTown] = useState('All');
@@ -124,26 +141,16 @@ export default function StoresSection() {
                     Directions →
                   </a>
                 </div>
-                {activeStore.mapEmbed ? (
-                  <div className="store-map-frame">
-                    <iframe
-                      title={`Map for ${activeStore.name}`}
-                      src={activeStore.mapEmbed}
-                      loading="lazy"
-                      referrerPolicy="no-referrer-when-downgrade"
-                      allowFullScreen
-                    />
-                  </div>
-                ) : (
-                  <div className="store-map-pending">
-                    <span className="eyebrow">BRANCH LOCATION</span>
-                    <h4>Exact map pin pending branch confirmation</h4>
-                    <p>
-                      Call <a href={`tel:${activeStore.phone.replace(/[^\d+]/g, '')}`}>{activeStore.phone}</a> or email{' '}
-                      <a href={`mailto:${activeStore.email}`}>{activeStore.email}</a> for direct assistance with this Mbabane branch.
-                    </p>
-                  </div>
-                )}
+                <div className="store-map-frame">
+                  <iframe
+                    key={activeStore.id || activeStore.name}
+                    title={`Google Maps location for ${activeStore.name}`}
+                    src={getMapEmbedUrl(activeStore)}
+                    loading="lazy"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                  />
+                </div>
               </div>
             )}
           </div>

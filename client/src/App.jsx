@@ -1,3 +1,4 @@
+import seedCatalog from './data/seedCatalog.json';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, AppStatusError, statusFromError } from './utils/api.js';
 import { useBackspaceNavigation } from './hooks/useBackspaceNavigation.js';
@@ -87,7 +88,9 @@ function Storefront() {
   useBackspaceNavigation({ onEscapeOverlay: handleEscapeOverlay, fallback: '/' });
 
   // Include books, Bibles, and stationery in the slideshows
-  const showcaseItems = allBooks;
+  const showcaseItems = allBooks.length > 0
+    ? allBooks
+    : seedCatalog.products;
 
   return (
     <>
