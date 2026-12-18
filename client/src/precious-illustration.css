@@ -1,0 +1,9 @@
+.precious-illustration .precious-status-icon{transform-box:fill-box;transform-origin:center;animation:precious-icon-arrive .45s cubic-bezier(.2,.8,.2,1) both}
+.precious-illustration.precious-pose-concerned{animation:precious-reassure 3.8s ease-in-out infinite}
+.precious-illustration.precious-pose-apologetic{animation:precious-apology 4.2s ease-in-out infinite}
+.precious-illustration.precious-pose-reassuring{animation:precious-reassure 4s ease-in-out infinite}
+.precious-illustration.precious-pose-serious .precious-mouth{opacity:.9}
+@keyframes precious-icon-arrive{from{opacity:0;transform:scale(.75)}to{opacity:1;transform:scale(1)}}
+@keyframes precious-reassure{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes precious-apology{0%,100%{transform:rotate(0)}40%{transform:rotate(-.6deg)}70%{transform:rotate(.4deg)}}
+@media(prefers-reduced-motion:reduce){.precious-illustration,.precious-illustration .precious-status-icon{animation:none!important}}

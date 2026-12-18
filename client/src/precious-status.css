@@ -1,0 +1,32 @@
+.precious-status{display:grid;grid-template-columns:minmax(135px,210px) minmax(0,1fr);align-items:center;gap:18px;padding:18px 22px;background:#fffdf7;border:1px solid #ded9ca;border-left:5px solid var(--status-accent,#39766d);border-radius:8px;box-shadow:0 10px 24px rgba(18,55,42,.07);color:var(--ink,#172019)}
+.precious-status-offline{--status-accent:#557e83}
+.precious-status-server_error{--status-accent:#bd6848}
+.precious-status-maintenance{--status-accent:#b28a38}
+.precious-status-critical_error{--status-accent:#a9362b}
+.precious-status-warning{--status-accent:#a8792f}
+.precious-status-information{--status-accent:#39766d}
+.precious-status-art{min-width:0}
+.precious-illustration{display:block;width:100%;height:auto;overflow:visible}
+.precious-status-copy{min-width:0}
+.precious-status-label{display:block;margin-bottom:5px;color:#527060;font-size:10px;font-weight:800;letter-spacing:.13em}
+.precious-status-copy h3{margin:0;color:#173b2d;font-family:'DM Serif Display',Georgia,serif;font-size:clamp(20px,2.5vw,27px);font-weight:400;line-height:1.15}
+.precious-status-copy p{margin:8px 0 0;color:#515b54;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.precious-status-actions{display:flex;gap:10px;margin-top:14px}
+.precious-status-action{min-height:40px;padding:9px 16px;border:0;border-radius:4px;background:#174936;color:#fff;font-size:13px;font-weight:700}
+.precious-status-action:hover{background:#236448}
+.precious-status-action:focus-visible{outline:3px solid #d6ad54;outline-offset:3px}
+.precious-status-secondary{background:#eee9dc;color:#173b2d}
+.precious-status-secondary:hover{background:#e2dccb}
+.precious-status-compact{grid-template-columns:minmax(90px,130px) minmax(0,1fr);gap:12px;padding:12px 14px}
+.precious-status-compact .precious-status-copy h3{font-size:21px}
+.precious-status-compact .precious-status-copy p{font-size:13px}
+.shop .grid>.precious-status{grid-column:1/-1;width:100%}
+.precious-fallback{display:grid;min-height:100vh;place-items:center;padding:24px;background:#f6f2e8}
+.precious-fallback .precious-status{width:min(720px,100%)}
+@media(max-width:600px){
+  .precious-status,.precious-status-compact{grid-template-columns:88px minmax(0,1fr);gap:10px;padding:12px}
+  .precious-status-copy h3,.precious-status-compact .precious-status-copy h3{font-size:20px}
+  .precious-status-copy p,.precious-status-compact .precious-status-copy p{font-size:12px}
+  .precious-status-label{font-size:9px}
+  .precious-status-action{min-height:38px;padding:8px 12px}
+}
